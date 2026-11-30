@@ -1,0 +1,51 @@
+{
+  "command": [
+    "pwsh",
+    "-NoProfile",
+    "-File",
+    "app.ps1"
+  ],
+  "expected": {
+    "pairCount": 1,
+    "issueCount": 3,
+    "employees": [
+      {
+        "employee": "Avery",
+        "minutes": 105
+      },
+      {
+        "employee": "Morgan",
+        "minutes": 0
+      },
+      {
+        "employee": "River",
+        "minutes": 0
+      }
+    ],
+    "pairs": [
+      {
+        "employee": "Avery",
+        "inRow": 2,
+        "outRow": 1,
+        "minutes": 105
+      }
+    ],
+    "issues": [
+      {
+        "employee": "Avery",
+        "row": 3,
+        "issue": "duplicate-in"
+      },
+      {
+        "employee": "Morgan",
+        "row": 4,
+        "issue": "unmatched-out"
+      },
+      {
+        "employee": "River",
+        "row": 5,
+        "issue": "unmatched-in"
+      }
+    ]
+  }
+}

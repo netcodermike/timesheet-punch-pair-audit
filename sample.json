@@ -1,0 +1,29 @@
+{
+  "punches": [
+    {
+      "employee": "Avery",
+      "action": "out",
+      "at": "2026-11-29T00:30:00-05:00"
+    },
+    {
+      "employee": "Avery",
+      "action": "in",
+      "at": "2026-11-28T22:45:00-05:00"
+    },
+    {
+      "employee": "Avery",
+      "action": "in",
+      "at": "2026-11-28T23:00:00-05:00"
+    },
+    {
+      "employee": "Morgan",
+      "action": "out",
+      "at": "2026-11-29T16:00:00Z"
+    },
+    {
+      "employee": "River",
+      "action": "in",
+      "at": "2026-11-29T17:00:00Z"
+    }
+  ]
+}
