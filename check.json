@@ -6,6 +6,7 @@
     "app.ps1"
   ],
   "expected": {
+    "totalMinutes": 105,
     "pairCount": 1,
     "issueCount": 3,
     "employees": [

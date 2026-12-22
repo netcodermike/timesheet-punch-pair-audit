@@ -9,13 +9,14 @@ function Get-Report($Document) {
         $rowNumber++
         if ($punch -isnot [System.Collections.IDictionary] -or
             $punch.employee -isnot [string] -or [string]::IsNullOrWhiteSpace($punch.employee) -or
-            $punch.action -cnotin @('in', 'out') -or
+            $punch.action -isnot [string] -or $punch.action -cnotin @('in', 'out') -or
             $punch.at -isnot [string] -or $punch.at -notmatch '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$') {
             throw "Punch $rowNumber requires a nonempty employee, in/out action, and a timestamp with an offset."
         }
         $at = [DateTimeOffset]::Parse($punch.at, [CultureInfo]::InvariantCulture)
         $rows.Add([pscustomobject]@{ employee = $punch.employee; action = $punch.action; at = $at; row = $rowNumber })
     }
+    $totalSeconds = 0.0
     $pairs = [System.Collections.Generic.List[object]]::new()
     $issues = [System.Collections.Generic.List[object]]::new()
     $staff = [System.Collections.Generic.List[object]]::new()
@@ -33,6 +34,7 @@ function Get-Report($Document) {
                 $issues.Add(@{ employee = $punch.employee; row = $punch.row; issue = 'unmatched-out' })
             } else {
                 $span = ($punch.at - $open.at).TotalSeconds
+                $totalSeconds += $span
                 $seconds += $span
                 $pairs.Add(@{ employee = $punch.employee; inRow = $open.row; outRow = $punch.row; minutes = [math]::Round($span / 60, 2) })
                 $open = $null
@@ -43,12 +45,13 @@ function Get-Report($Document) {
         }
         $staff.Add(@{ employee = $group.Name; minutes = [math]::Round($seconds / 60, 2) })
     }
-    return [ordered]@{ pairCount = $pairs.Count; issueCount = $issues.Count; employees = $staff.ToArray()
+    return [ordered]@{ totalMinutes = [math]::Round($totalSeconds / 60, 2)
+        pairCount = $pairs.Count; issueCount = $issues.Count; employees = $staff.ToArray()
         pairs = $pairs.ToArray(); issues = $issues.ToArray() }
 }
 
 try {
-    $document = Get-Content -LiteralPath $InputPath -Raw | ConvertFrom-Json -AsHashtable -DateKind String
+    $document = Get-Content -LiteralPath $InputPath -Raw | ConvertFrom-Json -AsHashtable -NoEnumerate -DateKind String
     if ($document -isnot [System.Collections.IDictionary]) { throw 'Input must be a JSON object.' }
     Get-Report $document | ConvertTo-Json -Depth 16 -Compress
 } catch {
